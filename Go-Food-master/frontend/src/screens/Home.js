@@ -38,12 +38,18 @@ export default function Home() {
     if (!q) { setSearchResults([]); setSearching(false); return; }
     setSearching(true);
     const t = setTimeout(async () => {
-      const results = await searchMenu(q);
-      setSearchResults(results);
-      setSearching(false);
+      try {
+        const results = await searchMenu(q);
+        setSearchResults(results);
+      } catch (e) {
+        const ql = q.toLowerCase();
+        setSearchResults(foodItem.filter((it) => it.name.toLowerCase().includes(ql)));
+      } finally {
+        setSearching(false);
+      }
     }, 350);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [search, foodItem]);
 
   const vegOf = (item) => (item.veg !== undefined ? item.veg : isVeg(item.name));
   const vegMatch = (item) =>

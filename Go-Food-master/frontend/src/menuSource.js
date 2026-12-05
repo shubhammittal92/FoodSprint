@@ -3,10 +3,22 @@
 // Fallback: the project's own MongoDB-backed /foodData endpoint.
 // Both return the shape the UI expects: [ foodItems[], foodCategories[] ].
 
-import { API_BASE } from './api';
 import { isVeg } from './foodUtils';
+import { LOCAL_MENU } from './menuData';
 
 const MEALDB = 'https://www.themealdb.com/api/json/v1/1';
+
+// fetch with a hard timeout so a slow/blocked host can never hang the UI.
+async function fetchJSON(url, ms = 6000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: ctrl.signal });
+    return await r.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
 
 // Curated, delivery-friendly order. Only those actually present are used.
 const PREFERRED = ['Starter', 'Chicken', 'Seafood', 'Pasta', 'Beef', 'Vegetarian', 'Side', 'Dessert', 'Breakfast', 'Lamb'];
@@ -20,16 +32,14 @@ function priceFor(idMeal) {
 }
 
 async function loadFromMealDb() {
-  const catRes = await fetch(`${MEALDB}/categories.php`);
-  const catJson = await catRes.json();
+  const catJson = await fetchJSON(`${MEALDB}/categories.php`);
   const available = (catJson.categories || []).map((c) => c.strCategory);
   const chosen = PREFERRED.filter((c) => available.includes(c)).slice(0, 8);
   if (chosen.length === 0) throw new Error('no categories');
 
   const perCat = await Promise.all(
     chosen.map(async (cat) => {
-      const r = await fetch(`${MEALDB}/filter.php?c=${encodeURIComponent(cat)}`);
-      const j = await r.json();
+      const j = await fetchJSON(`${MEALDB}/filter.php?c=${encodeURIComponent(cat)}`);
       const meals = (j.meals || []).slice(0, 10).map((m) => ({
         _id: `mdb_${m.idMeal}`,
         name: m.strMeal,
@@ -54,48 +64,33 @@ async function loadFromMealDb() {
   return [foodItems, foodCats];
 }
 
-async function loadFromBackend() {
-  const res = await fetch(`${API_BASE}/api/auth/foodData`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-  });
-  const json = await res.json();
-  return [json[0] || [], json[1] || []];
-}
-
 export async function loadMenu() {
   try {
     const real = await loadFromMealDb();
     if (real[0].length) return real;
   } catch (e) {
-    console.warn('TheMealDB unavailable, falling back to backend menu:', e);
+    console.warn('TheMealDB unavailable, using built-in menu:', e);
   }
-  return loadFromBackend();
+  return LOCAL_MENU; // instant, always works
 }
 
 // Dynamic, live search across the ENTIRE TheMealDB database (not just loaded categories).
-// Returns an array of foodItems in the UI shape. Empty array if nothing / on error.
+// Throws on failure so the caller can fall back to local filtering.
 export async function searchMenu(query) {
   const q = (query || '').trim();
   if (!q) return [];
-  try {
-    const r = await fetch(`${MEALDB}/search.php?s=${encodeURIComponent(q)}`);
-    const j = await r.json();
-    return (j.meals || []).map((m) => {
-      const cat = m.strCategory || 'Dish';
-      const area = m.strArea && m.strArea !== 'Unknown' ? `${m.strArea} • ` : '';
-      return {
-        _id: `mdb_${m.idMeal}`,
-        name: m.strMeal,
-        img: m.strMealThumb,
-        CategoryName: cat,
-        description: `${area}${cat}`,
-        options: [priceFor(m.idMeal)],
-        veg: !NON_VEG_CATS.includes(cat) && isVeg(m.strMeal),
-      };
-    });
-  } catch (e) {
-    console.warn('search failed:', e);
-    return [];
-  }
+  const j = await fetchJSON(`${MEALDB}/search.php?s=${encodeURIComponent(q)}`);
+  return (j.meals || []).map((m) => {
+    const cat = m.strCategory || 'Dish';
+    const area = m.strArea && m.strArea !== 'Unknown' ? `${m.strArea} • ` : '';
+    return {
+      _id: `mdb_${m.idMeal}`,
+      name: m.strMeal,
+      img: m.strMealThumb,
+      CategoryName: cat,
+      description: `${area}${cat}`,
+      options: [priceFor(m.idMeal)],
+      veg: !NON_VEG_CATS.includes(cat) && isVeg(m.strMeal),
+    };
+  });
 }

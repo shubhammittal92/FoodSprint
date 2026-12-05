@@ -295,6 +295,10 @@ img{max-width:100%}
 .fs-card-img .veg.nonveg{border-color:var(--red)}
 .fs-card-img .veg.nonveg::after{background:var(--red)}
 
+/* graceful placeholder when a dish image fails to load */
+.fs-card-img.noimg{background:linear-gradient(135deg,#ffd9b3,#ffb877);display:grid;place-items:center}
+.fs-card-img.noimg::before{content:"🍽️";font-size:2.4rem;opacity:.75}
+
 /* hero CTA button */
 .fs-hero-cta{
   margin-top:22px;background:#fff;color:var(--orange-dark);border:0;border-radius:999px;
