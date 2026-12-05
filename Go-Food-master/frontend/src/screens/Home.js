@@ -2,96 +2,107 @@ import React, { useEffect, useState } from 'react';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import Card from '../components/Card';
-// import Carousals from '../components/Carousals';
+import { API_BASE } from '../api';
 
 export default function Home() {
   const [search, setSearch] = useState('');
+  const [activeCat, setActiveCat] = useState('All');
   const [foodCat, setFoodCat] = useState([]);
   const [foodItem, setFoodItem] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const loadData = async () => {
     try {
-      let response = await fetch("https://go-food2-4.onrender.com/api/auth/foodData", {
+      let response = await fetch(`${API_BASE}/api/auth/foodData`, {
         method: "POST",
-        headers: {
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Content-Type': 'application/json' }
       });
-
       response = await response.json();
       setFoodItem(response[0]);
       setFoodCat(response[1]);
     } catch (error) {
       console.error('Error loading data:', error);
+    } finally {
+      setLoading(false);
     }
   };
 
-  useEffect(() => {
-    loadData();
-  }, []);
+  useEffect(() => { loadData(); }, []);
+
+  const visibleCats = activeCat === 'All'
+    ? foodCat
+    : foodCat.filter((c) => c.CategoryName === activeCat);
 
   return (
     <div>
-      <div><Navbar /></div>
-      <div>
-        <div id="carouselExampleIndicators" className="carousel slide carousel-fade" data-bs-ride="carousel" style={{ objectFit: "contain !important" }}>
-          <div className="carousel-inner" id="carousel">
-            <div className="carousel-caption" style={{ zIndex: "10" }}>
-              <div className="d-flex justify-content-center">
-                <input
-                  className="form-control me-2"
-                  type="search"
-                  placeholder="Search"
-                  aria-label="Search"
-                  value={search}
-                  onChange={(e) => { setSearch(e.target.value) }}
-                />
-                {/* <button className="btn btn-outline-success text-white bg-success" type="submit">Search</button> */}
-              </div>
-            </div>
-            <div className="carousel-item active">
-              <img src="https://images.unsplash.com/photo-1692737347720-90de4c1862d6?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-            </div>
-            <div className="carousel-item">
-              <img src="https://images.unsplash.com/photo-1619881589944-d8ae4bfb0c6c?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-            </div>
-            <div className="carousel-item">
-              <img src="https://images.unsplash.com/photo-1604382354936-07c5d9983bd3?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" className="d-block w-100" style={{ filter: "brightness(30%)" }} alt="..." />
-            </div>
-          </div>
-          <button className="carousel-control-prev" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="prev">
-            <span className="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span className="visually-hidden">Previous</span>
-          </button>
-          <button className="carousel-control-next" type="button" data-bs-target="#carouselExampleIndicators" data-bs-slide="next">
-            <span className="carousel-control-next-icon" aria-hidden="true"></span>
-            <span className="visually-hidden">Next</span>
-          </button>
+      <Navbar />
+
+      {/* HERO */}
+      <section className="fs-hero">
+        <h1>Hungry? You're in the right place.</h1>
+        <p>Order from our kitchen — fresh starters, wood-fired pizzas and dum biryanis, delivered fast.</p>
+        <div className="fs-search">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            placeholder="Search for dishes…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
-      </div>
-      <div className='container'>
-        {foodCat.length !== 0
-          ? foodCat.map((data) => {
+      </section>
+
+      <div className="fs-wrap">
+        {/* CATEGORY CHIPS */}
+        {foodCat.length > 0 && (
+          <div className="fs-cats">
+            <button className={`fs-chip ${activeCat === 'All' ? 'active' : ''}`} onClick={() => setActiveCat('All')}>All</button>
+            {foodCat.map((c) => (
+              <button
+                key={c._id || c.CategoryName}
+                className={`fs-chip ${activeCat === c.CategoryName ? 'active' : ''}`}
+                onClick={() => setActiveCat(c.CategoryName)}
+              >
+                {c.CategoryName}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* MENU */}
+        {loading ? (
+          <div className="fs-empty">Loading the menu… (first load can take a few seconds)</div>
+        ) : visibleCats.length === 0 ? (
+          <div className="fs-empty">No items available right now.</div>
+        ) : (
+          visibleCats.map((data) => {
+            const items = foodItem.filter(
+              (item) =>
+                item.CategoryName === data.CategoryName &&
+                item.name.toLowerCase().includes(search.toLowerCase())
+            );
+            if (items.length === 0) return null;
             return (
-              <div className="row mb-3" key={data.id}>
-                <div className='fs-3 m-3'>{data.CategoryName}</div>
-                <hr />
-                {foodItem.length !== 0
-                  ? foodItem
-                    .filter((item) => (item.CategoryName === data.CategoryName) && (item.name.toLowerCase().includes(search.toLowerCase())))
-                    .map((filterItem) => (
-                      <div key={filterItem._id} className="col-12 col-md-6 col-lg-3">
-                        <Card foodItem={filterItem} options={filterItem.options[0]} />
-                      </div>
-                    ))
-                  : <div>No items</div>}
-              </div>
+              <section className="fs-section" key={data._id || data.CategoryName}>
+                <div className="fs-section-head">
+                  <h2>{data.CategoryName}</h2>
+                  <span className="count">{items.length} item{items.length > 1 ? 's' : ''}</span>
+                </div>
+                <hr className="fs-divider" />
+                <div className="fs-grid">
+                  {items.map((filterItem) => (
+                    <Card key={filterItem._id} foodItem={filterItem} options={filterItem.options[0]} />
+                  ))}
+                </div>
+              </section>
             );
           })
-          : ""
-        }
+        )}
       </div>
-      <div><Footer /></div>
+
+      <Footer />
     </div>
   );
 }
