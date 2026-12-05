@@ -394,3 +394,19 @@ img{max-width:100%}
 .fs-back:hover{border-color:var(--orange);color:var(--orange)}
 .fs-mrating{background:#1c7c3c;color:#fff;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:8px}
 .fs-mcost{color:var(--grey);font-weight:600;font-size:.9rem}
+
+/* ---------- AI CRAVING FINDER ---------- */
+.fs-ai{margin:18px 0 6px}
+.fs-ai-bar{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--orange);
+  border-radius:14px;padding:6px 6px 6px 14px;box-shadow:var(--shadow-sm)}
+.fs-ai-ic{font-size:1.2rem}
+.fs-ai-bar input{flex:1;border:0;outline:0;font-family:inherit;font-size:.98rem;color:var(--ink);background:transparent;padding:8px 4px}
+.fs-ai-bar input::placeholder{color:var(--light)}
+.fs-ai-go{background:var(--grad);color:#05070d;border:0;border-radius:10px;padding:10px 20px;font-weight:800;
+  font-family:inherit;font-size:.92rem;cursor:pointer;white-space:nowrap;transition:.2s}
+.fs-ai-go:hover{filter:brightness(1.05)}
+.fs-ai-go:disabled{opacity:.6;cursor:default}
+.fs-ai-banner{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:.9rem;color:var(--grey);font-weight:600}
+.fs-ai-banner em{font-style:normal;background:var(--orange-soft);color:var(--orange-dark);padding:3px 10px;border-radius:999px;font-size:.82rem}
+.fs-ai-clear{margin-left:auto;background:none;border:0;color:var(--light);font-weight:600;cursor:pointer;font-size:.82rem}
+.fs-ai-clear:hover{color:var(--red)}
