@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDispatchCart, useCart } from './ContextReducer'
+import { isVeg } from '../foodUtils'
 
 export default function Card(props) {
   let data = useCart();
@@ -57,7 +58,9 @@ export default function Card(props) {
     <div className="fs-card">
       <div className="fs-card-img">
         <img src={props.foodItem?.img} alt={props.foodItem?.name} loading="lazy" />
-        <span className="veg" title="Veg"></span>
+        {isVeg(props.foodItem?.name)
+          ? <span className="veg" title="Veg"></span>
+          : <span className="veg nonveg" title="Non-veg"></span>}
       </div>
       <div className="fs-card-body">
         <h3>{props.foodItem?.name}</h3>
