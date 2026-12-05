@@ -65,6 +65,9 @@ export default function Card(props) {
       </div>
       <div className="fs-card-body">
         <h3>{props.foodItem?.name}</h3>
+        {props.foodItem?.restaurant
+          ? <div className="fs-rest">🏪 {props.foodItem.restaurant}{props.foodItem?.locality ? ` · ${props.foodItem.locality}` : ''}</div>
+          : null}
         <p className="fs-card-desc">{props.foodItem?.description}</p>
 
         <div className="fs-card-controls">

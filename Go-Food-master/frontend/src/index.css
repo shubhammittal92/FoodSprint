@@ -299,6 +299,11 @@ img{max-width:100%}
 .fs-card-img.noimg{background:linear-gradient(135deg,#ffd9b3,#ffb877);display:grid;place-items:center}
 .fs-card-img.noimg::before{content:"🍽️";font-size:2.4rem;opacity:.75}
 
+/* real-restaurant badge (IndiaRestros dishes) */
+.fs-rest{font-size:.78rem;font-weight:600;color:var(--orange-dark);background:var(--orange-soft);
+  display:inline-block;padding:3px 9px;border-radius:7px;margin:0 0 8px;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* hero CTA button */
 .fs-hero-cta{
   margin-top:22px;background:#fff;color:var(--orange-dark);border:0;border-radius:999px;
