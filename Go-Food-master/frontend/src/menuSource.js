@@ -136,7 +136,9 @@ async function loadFromIndiaRestros(pool) {
         name: d.name,
         img: pick(`${sec} ${d.name}`),
         CategoryName: sec,
-        description: d.r_name ? `From ${d.r_name}${d.city ? ', ' + d.city : ''}` : 'Restaurant special',
+        description: (d.desc && d.desc.trim()) ? d.desc.slice(0, 90) : 'Restaurant special',
+        restaurant: d.r_name || '',
+        locality: d.locality || d.city || '',
         options: [{ Regular: price, Large: price + Math.round(price * 0.4) }],
         veg: typeof d.veg === 'boolean' ? d.veg : isVeg(d.name),
       };
