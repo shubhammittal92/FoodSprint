@@ -18,40 +18,32 @@ export default function Card(props) {
     }
   }
 
-  const handleQty = (e) => {
-    setQty(e.target.value);
-  }
-
-  const handleOptions = (e) => {
-    setSize(e.target.value);
-  }
+  const handleQty = (e) => setQty(e.target.value);
+  const handleOptions = (e) => setSize(e.target.value);
 
   const handleAddToCart = async () => {
     if (!props.foodItem) {
       console.error("foodItem is undefined");
       return;
     }
+    if (!localStorage.getItem("token")) {
+      navigate("/login");
+      return;
+    }
 
     let food = []
     for (const item of data) {
-      if (item.id === props.foodItem._id) {
-        food = item;
-        break;
-      }
+      if (item.id === props.foodItem._id) { food = item; break; }
     }
 
-    console.log(food)
-    console.log(new Date())
-    
     if (food.length !== 0) {
       if (food.size === size) {
         await dispatch({ type: "UPDATE", id: props.foodItem._id, price: finalPrice, qty: qty })
       } else {
-        await dispatch({ type: "ADD", id: props.foodItem._id, name: props.foodItem.name, price: finalPrice, qty: qty, size: size, img: props.ImgSrc })
-        console.log("Size different so simply ADD one more to the list")
+        await dispatch({ type: "ADD", id: props.foodItem._id, name: props.foodItem.name, price: finalPrice, qty: qty, size: size, img: props.foodItem?.img })
       }
     } else {
-      await dispatch({ type: "ADD", id: props.foodItem._id, name: props.foodItem.name, price: finalPrice, qty: qty, size: size })
+      await dispatch({ type: "ADD", id: props.foodItem._id, name: props.foodItem.name, price: finalPrice, qty: qty, size: size, img: props.foodItem?.img })
     }
   }
 
@@ -59,32 +51,34 @@ export default function Card(props) {
     setSize(priceRef.current.value)
   }, [])
 
-  let finalPrice = qty * parseInt(options[size]);   // This is where Price is changing
+  let finalPrice = qty * parseInt(options[size] || 0);
 
   return (
-    <div>
-      <div className="card mt-3" style={{ width: "16rem", maxHeight: "360px" }}>
-        <img src={props.foodItem?.img} className="card-img-top" alt="..." style={{ height: "120px", objectFit: "fill" }} />
-        <div className="card-body">
-          <h5 className="card-title">{props.foodItem?.name}</h5>
-          <div className='container w-100 p-0' style={{ height: "38px" }}>
-            <select className="m-2 h-100 w-20 bg-success text-black rounded" style={{ select: "#FF0000" }} onClick={handleClick} onChange={handleQty}>
-              {Array.from(Array(6), (e, i) => {
-                return (
-                  <option key={i + 1} value={i + 1}>{i + 1}</option>)
-              })}
-            </select>
-            <select className="m-2 h-100 w-20 bg-success text-black rounded" style={{ select: "#FF0000" }} ref={priceRef} onClick={handleClick} onChange={handleOptions}>
-              {priceOptions.map((i) => {
-                return <option key={i} value={i}>{i}</option>
-              })}
-            </select>
-            <div className=' d-inline ms-2 h-100 w-20 fs-5' >
-              ₹{finalPrice}/-
-            </div>
-          </div>
-          <hr></hr>
-          <button className={`btn btn-success justify-center ms-2 `} onClick={handleAddToCart}>Add to Cart</button>
+    <div className="fs-card">
+      <div className="fs-card-img">
+        <img src={props.foodItem?.img} alt={props.foodItem?.name} loading="lazy" />
+        <span className="veg" title="Veg"></span>
+      </div>
+      <div className="fs-card-body">
+        <h3>{props.foodItem?.name}</h3>
+        <p className="fs-card-desc">{props.foodItem?.description}</p>
+
+        <div className="fs-card-controls">
+          <select className="fs-select" onClick={handleClick} onChange={handleQty} aria-label="Quantity">
+            {Array.from(Array(6), (e, i) => (
+              <option key={i + 1} value={i + 1}>{i + 1} pc</option>
+            ))}
+          </select>
+          <select className="fs-select" ref={priceRef} onClick={handleClick} onChange={handleOptions} aria-label="Size">
+            {priceOptions.map((i) => (
+              <option key={i} value={i}>{i}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="fs-card-foot">
+          <span className="fs-price">₹{finalPrice}</span>
+          <button className="fs-add" onClick={handleAddToCart}>ADD</button>
         </div>
       </div>
     </div>

@@ -1,33 +1,26 @@
 import React, { useState } from 'react'
 import Navbar from '../components/Navbar';
 import { useNavigate, Link } from 'react-router-dom'
+import { API_BASE } from '../api';
+
 export default function Login() {
   const [credentials, setCredentials] = useState({ email: "", password: "" })
   let navigate = useNavigate()
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch("http://localhost:9000/api/auth/login", {
-      // credentials: 'include',
-      // Origin:"http://localhost:3000/login",
+    const response = await fetch(`${API_BASE}/api/auth/login`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: credentials.email, password: credentials.password })
-
     });
     const json = await response.json()
-    console.log(json);
     if (json.success) {
-      //save the auth toke to local storage and redirect
       localStorage.setItem('userEmail', credentials.email)
       localStorage.setItem('token', json.authToken)
       navigate("/");
-
-    }
-    else {
-      alert("Enter Valid Credentials")
+    } else {
+      alert("Enter valid credentials")
     }
   }
 
@@ -36,31 +29,28 @@ export default function Login() {
   }
 
   return (
-    <div style={{backgroundImage: 'url("https://images.pexels.com/photos/326278/pexels-photo-326278.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1")', height: '100vh', backgroundSize: 'cover' }}>
-      <div>
-        <Navbar />
-      </div>
-      <div className='container'>
-        <form className='w-50 m-auto mt-5 border bg-dark border-success rounded' onSubmit={handleSubmit}>
-          <div className="m-3">
-            <label htmlFor="exampleInputEmail1" className="form-label">Email address</label>
-            <input type="email" className="form-control" name='email' value={credentials.email} onChange={onChange} aria-describedby="emailHelp" />
-            <div id="emailHelp" className="form-text">We'll never share your email with anyone.</div>
-          </div>
-          <div className="m-3">
-            <label htmlFor="exampleInputPassword1" className="form-label">Password</label>
-            <input type="password" className="form-control" value={credentials.password} onChange={onChange} name='password' />
-          </div>
-          <button type="submit" className="m-3 btn btn-success">Submit</button>
-          <Link to="/signup" className="m-3 mx-1 btn btn-danger">New User</Link>
-        </form>
+    <div>
+      <Navbar />
+      <div className="fs-auth">
+        <form className="fs-auth-card" onSubmit={handleSubmit}>
+          <h2>Welcome back 👋</h2>
+          <p className="sub">Log in to order your favourites.</p>
 
+          <div className="fs-field">
+            <label htmlFor="email">Email address</label>
+            <input type="email" id="email" name="email" value={credentials.email} onChange={onChange} required />
+            <div className="hint">We'll never share your email.</div>
+          </div>
+
+          <div className="fs-field">
+            <label htmlFor="password">Password</label>
+            <input type="password" id="password" name="password" value={credentials.password} onChange={onChange} required />
+          </div>
+
+          <button type="submit" className="fs-btn-block">Log in</button>
+          <p className="fs-auth-alt">New to FoodSprint? <Link to="/signup">Create an account</Link></p>
+        </form>
       </div>
     </div>
   )
 }
-
-
-// , 'Accept': 'application/json',
-//         'Access-Control-Allow-Origin': 'http://localhost:3000/login', 'Access-Control-Allow-Credentials': 'true',
-//         "Access-Control-Allow-Headers": "Origin, X-Requested-With, Content-Type, Accept",'Access-Control-Allow-Methods': 'PUT, POST, GET, DELETE, OPTIONS'

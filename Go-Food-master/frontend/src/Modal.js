@@ -70,7 +70,7 @@ export default function Modal({ children, onClose }) {
     <>
       <div style={OVERLAY_STYLES} />
       <div style={MODAL_STYLES}>
-        <button className='btn bg-danger fs-4' style={{ position: 'absolute', top: '5px', right: '5px' }} onClick={onClose}> X </button>
+        <button className='fs-modal-close' onClick={onClose} aria-label="Close">✕</button>
         {children}
       </div>
     </>,
