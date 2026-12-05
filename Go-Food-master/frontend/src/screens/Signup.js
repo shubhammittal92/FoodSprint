@@ -50,6 +50,9 @@ export default function Signup() {
       if (json.success) {
         alert("Account created! Please log in.");
         navigate("/login");
+      } else if (json.error && json.error.toLowerCase().includes("unique")) {
+        alert("This email is already registered. Please log in instead.");
+        navigate("/login");
       } else if (json.error) {
         alert(json.error);
       } else if (json.errors) {
