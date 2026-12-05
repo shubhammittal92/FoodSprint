@@ -2,11 +2,16 @@ import React, { useEffect, useState } from 'react';
 import Footer from '../components/Footer';
 import Navbar from '../components/Navbar';
 import Card from '../components/Card';
+import Modal from '../Modal';
+import MealBuilder from '../components/MealBuilder';
+import { isVeg } from '../foodUtils';
 import { API_BASE } from '../api';
 
 export default function Home() {
   const [search, setSearch] = useState('');
   const [activeCat, setActiveCat] = useState('All');
+  const [vegFilter, setVegFilter] = useState('all'); // all | veg | nonveg
+  const [showBuilder, setShowBuilder] = useState(false);
   const [foodCat, setFoodCat] = useState([]);
   const [foodItem, setFoodItem] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -55,22 +60,32 @@ export default function Home() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        <button className="fs-hero-cta" onClick={() => setShowBuilder(true)}>
+          🍽️ Build a meal for your budget
+        </button>
       </section>
 
       <div className="fs-wrap">
         {/* CATEGORY CHIPS */}
         {foodCat.length > 0 && (
-          <div className="fs-cats">
-            <button className={`fs-chip ${activeCat === 'All' ? 'active' : ''}`} onClick={() => setActiveCat('All')}>All</button>
-            {foodCat.map((c) => (
-              <button
-                key={c._id || c.CategoryName}
-                className={`fs-chip ${activeCat === c.CategoryName ? 'active' : ''}`}
-                onClick={() => setActiveCat(c.CategoryName)}
-              >
-                {c.CategoryName}
-              </button>
-            ))}
+          <div className="fs-filterbar">
+            <div className="fs-cats">
+              <button className={`fs-chip ${activeCat === 'All' ? 'active' : ''}`} onClick={() => setActiveCat('All')}>All</button>
+              {foodCat.map((c) => (
+                <button
+                  key={c._id || c.CategoryName}
+                  className={`fs-chip ${activeCat === c.CategoryName ? 'active' : ''}`}
+                  onClick={() => setActiveCat(c.CategoryName)}
+                >
+                  {c.CategoryName}
+                </button>
+              ))}
+            </div>
+            <div className="fs-vegtoggle">
+              <button className={`fs-veg-btn ${vegFilter === 'all' ? 'active' : ''}`} onClick={() => setVegFilter('all')}>All</button>
+              <button className={`fs-veg-btn veg ${vegFilter === 'veg' ? 'active' : ''}`} onClick={() => setVegFilter('veg')}><span className="d"></span>Veg</button>
+              <button className={`fs-veg-btn nonveg ${vegFilter === 'nonveg' ? 'active' : ''}`} onClick={() => setVegFilter('nonveg')}><span className="d"></span>Non-veg</button>
+            </div>
           </div>
         )}
 
@@ -97,7 +112,9 @@ export default function Home() {
             const items = foodItem.filter(
               (item) =>
                 item.CategoryName === data.CategoryName &&
-                item.name.toLowerCase().includes(search.toLowerCase())
+                item.name.toLowerCase().includes(search.toLowerCase()) &&
+                (vegFilter === 'all' ||
+                  (vegFilter === 'veg' ? isVeg(item.name) : !isVeg(item.name)))
             );
             if (items.length === 0) return null;
             return (
@@ -119,6 +136,12 @@ export default function Home() {
       </div>
 
       <Footer />
+
+      {showBuilder && (
+        <Modal onClose={() => setShowBuilder(false)}>
+          <MealBuilder items={foodItem} onClose={() => setShowBuilder(false)} />
+        </Modal>
+      )}
     </div>
   );
 }

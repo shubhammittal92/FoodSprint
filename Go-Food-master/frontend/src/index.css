@@ -286,3 +286,77 @@ img{max-width:100%}
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* ===========================================================
+   FEATURE LAYER — veg marks, meal builder, cart intelligence
+   =========================================================== */
+
+/* non-veg mark (red) — veg stays green from base */
+.fs-card-img .veg.nonveg{border-color:var(--red)}
+.fs-card-img .veg.nonveg::after{background:var(--red)}
+
+/* hero CTA button */
+.fs-hero-cta{
+  margin-top:22px;background:#fff;color:var(--orange-dark);border:0;border-radius:999px;
+  padding:14px 28px;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;
+  box-shadow:var(--shadow-md);position:relative;animation:fsFadeUp .7s .34s both;transition:.2s;
+}
+.fs-hero-cta:hover{transform:translateY(-3px) scale(1.03)}
+
+/* filter bar: categories + veg toggle */
+.fs-filterbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.fs-vegtoggle{display:flex;gap:6px;background:var(--bg-soft);padding:5px;border-radius:12px;flex:0 0 auto}
+.fs-veg-btn{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;cursor:pointer;
+  font-family:inherit;font-weight:600;font-size:.85rem;color:var(--grey);padding:7px 13px;border-radius:9px;transition:.2s}
+.fs-veg-btn .d{width:12px;height:12px;border-radius:3px;border:2px solid currentColor;position:relative}
+.fs-veg-btn.veg{color:var(--green)}
+.fs-veg-btn.nonveg{color:var(--red)}
+.fs-veg-btn.active{background:#fff;box-shadow:var(--shadow-sm)}
+.fs-veg-btn.active.veg{color:var(--green)} .fs-veg-btn.active.nonveg{color:var(--red)}
+
+/* ---------- MEAL BUILDER modal ---------- */
+.fs-mb{width:min(520px,88vw)}
+.fs-mb h2{font-weight:800;font-size:1.5rem;margin:0 0 4px}
+.fs-mb-sub{color:var(--grey);font-size:.92rem;margin:0 0 20px}
+.fs-mb-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px}
+.fs-mb-controls label{display:flex;flex-direction:column;gap:6px;font-size:.82rem;font-weight:600;color:var(--grey);flex:1;min-width:110px}
+.fs-mb-controls input[type=number]{border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font-size:1rem;font-family:inherit;color:var(--ink)}
+.fs-mb-controls input[type=number]:focus{outline:0;border-color:var(--orange)}
+.fs-mb-veg{flex-direction:row!important;align-items:center;gap:8px!important;min-width:auto!important}
+.fs-mb-veg input{width:18px;height:18px;accent-color:var(--orange)}
+.fs-mb-result{margin-top:20px;border-top:1px solid var(--line);padding-top:18px;animation:fsFadeUp .4s both}
+.fs-mb-list{display:grid;gap:2px;max-height:240px;overflow:auto;margin-bottom:14px}
+.fs-mb-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px dashed var(--line)}
+.fs-mb-row .vdot{width:14px;height:14px;border:2px solid var(--green);border-radius:4px;display:grid;place-items:center;flex:0 0 auto}
+.fs-mb-row .vdot::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--green)}
+.fs-mb-row .vdot.nonveg{border-color:var(--red)} .fs-mb-row .vdot.nonveg::after{background:var(--red)}
+.fs-mb-row .nm{flex:1;font-size:.92rem;font-weight:500}
+.fs-mb-row .nm em{color:var(--light);font-style:normal;font-size:.8rem}
+.fs-mb-row .pr{font-weight:700}
+.fs-mb-summary{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+  background:var(--orange-soft);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:.92rem}
+.fs-mb-summary .left{color:var(--green);font-weight:600}
+.fs-mb-summary .perhead{font-weight:800;color:var(--orange-dark)}
+
+/* ---------- CART: free delivery bar + split + order done ---------- */
+.fs-freebar{margin-bottom:18px}
+.fs-freebar .msg{font-size:.9rem;font-weight:600;margin-bottom:8px;color:var(--orange-dark)}
+.fs-freebar.done .msg{color:var(--green)}
+.fs-freebar .track{height:8px;border-radius:999px;background:var(--line);overflow:hidden}
+.fs-freebar .fill{height:100%;border-radius:999px;background:var(--grad);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.fs-freebar.done .fill{background:var(--green)}
+.fs-split{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--grey);font-size:.9rem;font-weight:500}
+.fs-split .stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.fs-split .stepper button{width:34px;height:34px;border:0;background:#fff;font-size:1.2rem;cursor:pointer;color:var(--orange);font-weight:700}
+.fs-split .stepper button:hover{background:var(--orange-soft)}
+.fs-split .stepper span{min-width:34px;text-align:center;font-weight:700;color:var(--ink)}
+.fs-order-done{text-align:center;padding:32px 10px}
+.fs-order-done .tick{width:64px;height:64px;border-radius:50%;background:var(--green);color:#fff;
+  font-size:2rem;display:grid;place-items:center;margin:0 auto 16px;animation:fsPop .4s ease both}
+.fs-order-done h2{font-weight:800;margin:0 0 4px}
+.fs-order-done p{color:var(--grey)}
+
+@media(max-width:560px){
+  .fs-filterbar{flex-direction:column;align-items:stretch}
+  .fs-vegtoggle{align-self:flex-start}
+}

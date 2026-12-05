@@ -48,8 +48,10 @@ export default function Signup() {
       });
       const json = await response.json();
       if (json.success) {
-        alert("Account created! Please log in.");
-        navigate("/login");
+        // auto-login: store the returned token + email and go straight to the menu
+        localStorage.setItem('token', json.authToken);
+        localStorage.setItem('userEmail', credentials.email);
+        navigate("/");
       } else if (json.error && json.error.toLowerCase().includes("unique")) {
         alert("This email is already registered. Please log in instead.");
         navigate("/login");
