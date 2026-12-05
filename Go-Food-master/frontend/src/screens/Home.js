@@ -39,6 +39,9 @@ export default function Home() {
 
       {/* HERO */}
       <section className="fs-hero">
+        <div className="fs-hero-emojis" aria-hidden="true">
+          <span>🍕</span><span>🍔</span><span>🍜</span><span>🍗</span>
+        </div>
         <h1>Hungry? You're in the right place.</h1>
         <p>Order from our kitchen — fresh starters, wood-fired pizzas and dum biryanis, delivered fast.</p>
         <div className="fs-search">
@@ -73,7 +76,20 @@ export default function Home() {
 
         {/* MENU */}
         {loading ? (
-          <div className="fs-empty">Loading the menu… (first load can take a few seconds)</div>
+          <>
+            <div className="fs-skel-cat">
+              {Array.from({ length: 5 }).map((_, i) => <div key={i} className="fs-skel-chip" />)}
+            </div>
+            <div className="fs-loading-note"><span className="fs-spinner" /> Warming up the kitchen… first load can take a few seconds.</div>
+            <div className="fs-grid">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="fs-skel-card">
+                  <div className="img" />
+                  <div className="lines"><div /><div /><div /></div>
+                </div>
+              ))}
+            </div>
+          </>
         ) : visibleCats.length === 0 ? (
           <div className="fs-empty">No items available right now.</div>
         ) : (

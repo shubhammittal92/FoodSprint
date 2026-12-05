@@ -196,3 +196,93 @@ img{max-width:100%}
   .fs-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
   .fs-hero{padding:48px 18px 56px}
 }
+
+/* ===========================================================
+   DYNAMIC LAYER — animations, skeletons, micro-interactions
+   =========================================================== */
+
+@keyframes fsFadeUp { from { opacity:0; transform:translateY(26px) } to { opacity:1; transform:none } }
+@keyframes fsPop    { 0%{transform:scale(.8)} 60%{transform:scale(1.08)} 100%{transform:scale(1)} }
+@keyframes fsFloat  { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+@keyframes fsShimmer{ 0%{background-position:-420px 0} 100%{background-position:420px 0} }
+@keyframes fsGradient{ 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+@keyframes fsSpin   { to { transform:rotate(360deg) } }
+
+/* hero: animated gradient + staggered entrance */
+.fs-hero{
+  background:linear-gradient(120deg,#ff9a3c,#fc8019,#ff5e62,#fc8019);
+  background-size:300% 300%;
+  animation:fsGradient 14s ease infinite;
+}
+.fs-hero h1{animation:fsFadeUp .7s cubic-bezier(.16,1,.3,1) both}
+.fs-hero p{animation:fsFadeUp .7s .12s cubic-bezier(.16,1,.3,1) both}
+.fs-hero .fs-search{animation:fsFadeUp .7s .24s cubic-bezier(.16,1,.3,1) both}
+.fs-hero::before{animation:fsFloat 7s ease-in-out infinite}
+.fs-hero::after{animation:fsFloat 9s ease-in-out infinite reverse}
+.fs-search:focus-within{box-shadow:0 0 0 4px #ffffff55, var(--shadow-md)}
+
+/* floating food emojis in hero */
+.fs-hero-emojis{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fs-hero-emojis span{position:absolute;font-size:2rem;opacity:.35;animation:fsFloat 8s ease-in-out infinite}
+.fs-hero-emojis span:nth-child(1){left:8%;top:30%;animation-delay:-1s}
+.fs-hero-emojis span:nth-child(2){right:10%;top:22%;animation-delay:-3s;font-size:2.6rem}
+.fs-hero-emojis span:nth-child(3){left:18%;bottom:18%;animation-delay:-5s;font-size:2.2rem}
+.fs-hero-emojis span:nth-child(4){right:20%;bottom:24%;animation-delay:-2s}
+
+/* category chips entrance + active pop */
+.fs-chip{animation:fsFadeUp .5s both}
+.fs-chip.active{animation:fsPop .3s ease both}
+
+/* dish cards: staggered reveal + image zoom on hover */
+.fs-card{animation:fsFadeUp .55s cubic-bezier(.16,1,.3,1) both}
+.fs-grid > .fs-card:nth-child(1){animation-delay:.02s}
+.fs-grid > .fs-card:nth-child(2){animation-delay:.08s}
+.fs-grid > .fs-card:nth-child(3){animation-delay:.14s}
+.fs-grid > .fs-card:nth-child(4){animation-delay:.20s}
+.fs-grid > .fs-card:nth-child(n+5){animation-delay:.24s}
+.fs-card-img{overflow:hidden}
+.fs-card-img img{transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.fs-card:hover .fs-card-img img{transform:scale(1.08)}
+.fs-add:active{transform:scale(.94)}
+.fs-cart-badge{animation:fsPop .3s ease}
+
+/* section headings reveal */
+.fs-section{animation:fsFadeUp .5s both}
+
+/* ---------- SKELETON LOADING (shown during backend cold-start) ---------- */
+.fs-skel-cat{display:flex;gap:12px;padding:26px 0 8px}
+.fs-skel-chip{height:40px;width:88px;border-radius:999px;flex:0 0 auto}
+.fs-skel-card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff}
+.fs-skel-card .img{height:150px}
+.fs-skel-card .lines{padding:14px 15px}
+.fs-skel-card .lines div{height:12px;border-radius:6px;margin-bottom:10px}
+.fs-skel-card .lines div:nth-child(1){width:70%}
+.fs-skel-card .lines div:nth-child(2){width:95%}
+.fs-skel-card .lines div:nth-child(3){width:40%;height:22px;margin-top:14px}
+.fs-skel,.fs-skel-chip,.fs-skel-card .img,.fs-skel-card .lines div{
+  background:linear-gradient(90deg,#eceef2 25%,#f6f7f9 37%,#eceef2 63%);
+  background-size:800px 100%;animation:fsShimmer 1.4s linear infinite;
+}
+.fs-loading-note{display:flex;align-items:center;gap:12px;color:var(--grey);font-weight:500;padding:8px 0 20px}
+.fs-spinner{width:20px;height:20px;border:3px solid var(--orange-soft);border-top-color:var(--orange);
+  border-radius:50%;animation:fsSpin .8s linear infinite}
+
+/* ---------- MY ORDERS page (restyled) ---------- */
+.my-order-container{max-width:var(--maxw);margin:0 auto;padding:30px 20px}
+.order-date-block{margin-bottom:28px}
+.order-date-header{margin:10px 0 14px}
+.date-badge{display:inline-block;background:var(--orange-soft);color:var(--orange-dark);
+  font-weight:700;font-size:.9rem;padding:7px 16px;border-radius:999px}
+.my-order-container .card{
+  border:1px solid var(--line)!important;border-radius:14px!important;box-shadow:var(--shadow-sm);
+  transition:.25s;animation:fsFadeUp .5s both;
+}
+.my-order-container .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.my-order-container .card-title{font-weight:700;color:var(--ink)}
+.my-order-container .badge{margin-right:6px}
+.my-order-container .price-badge{background:var(--orange)!important;color:#fff!important}
+
+/* reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
