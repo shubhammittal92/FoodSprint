@@ -6,6 +6,7 @@ import RestaurantCard from '../components/RestaurantCard';
 import Modal from '../Modal';
 import MealBuilder from '../components/MealBuilder';
 import { isVeg } from '../foodUtils';
+import { interpretCraving, restaurantMatches } from '../aiSearch';
 import {
   CITIES, loadFoodMenus, buildPool, imagePicker,
   loadRestaurants, loadRestaurantMenu, FALLBACK_MENU,
@@ -26,6 +27,23 @@ export default function Home() {
   const [vegFilter, setVegFilter] = useState('all');
   const [activeCat, setActiveCat] = useState('All');
   const [showBuilder, setShowBuilder] = useState(false);
+
+  const [craving, setCraving] = useState('');
+  const [aiFilter, setAiFilter] = useState(null);
+  const [aiBusy, setAiBusy] = useState(false);
+
+  const runCraving = async () => {
+    const q = craving.trim();
+    if (!q) return;
+    setAiBusy(true);
+    try {
+      const f = await interpretCraving(q);
+      setAiFilter(f);
+    } finally {
+      setAiBusy(false);
+    }
+  };
+  const clearCraving = () => { setAiFilter(null); setCraving(''); };
 
   // photo pool (for restaurant banners + dish images)
   useEffect(() => {
@@ -89,11 +107,15 @@ export default function Home() {
     : [];
   const visibleCats = activeCat === 'All' ? cats : cats.filter((c) => c.CategoryName === activeCat);
 
-  // restaurant list filtered by the search box (name / cuisine)
+  // restaurant list filtered by craving (AI) or the search box (name / cuisine)
   const rq = search.trim().toLowerCase();
-  const shownRestaurants = !selected && rq
-    ? restaurants.filter((r) => r.name.toLowerCase().includes(rq) || r.cuisines.join(' ').includes(rq))
-    : restaurants;
+  let shownRestaurants = restaurants;
+  if (!selected && aiFilter) {
+    const matched = restaurants.filter((r) => restaurantMatches(r, aiFilter));
+    shownRestaurants = matched.length ? matched : restaurants;
+  } else if (!selected && rq) {
+    shownRestaurants = restaurants.filter((r) => r.name.toLowerCase().includes(rq) || r.cuisines.join(' ').includes(rq));
+  }
 
   return (
     <div>
@@ -131,6 +153,29 @@ export default function Home() {
               {CITIES.map((c) => (
                 <button key={c.slug} className={`fs-chip ${city === c.slug ? 'active' : ''}`} onClick={() => setCity(c.slug)}>{c.name}</button>
               ))}
+            </div>
+
+            <div className="fs-ai">
+              <div className="fs-ai-bar">
+                <span className="fs-ai-ic">✨</span>
+                <input
+                  type="text"
+                  value={craving}
+                  onChange={(e) => setCraving(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') runCraving(); }}
+                  placeholder="Craving something? e.g. “spicy north indian”, “something sweet”, “veg chinese”"
+                />
+                <button className="fs-ai-go" onClick={runCraving} disabled={aiBusy}>{aiBusy ? 'Thinking…' : 'Find'}</button>
+              </div>
+              {aiFilter && (
+                <div className="fs-ai-banner">
+                  <span>{aiFilter.ai ? '✨ AI' : '✨'} picked for “{aiFilter.query}”:</span>
+                  {aiFilter.cuisines.slice(0, 4).map((c) => <em key={c}>{c}</em>)}
+                  {aiFilter.spicy ? <em>🌶 spicy</em> : null}
+                  {aiFilter.veg === true ? <em>🟢 veg</em> : aiFilter.veg === false ? <em>🔴 non-veg</em> : null}
+                  <button className="fs-ai-clear" onClick={clearCraving}>clear ✕</button>
+                </div>
+              )}
             </div>
 
             {loadingR ? (
