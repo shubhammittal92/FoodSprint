@@ -5,7 +5,7 @@ import Card from '../components/Card';
 import Modal from '../Modal';
 import MealBuilder from '../components/MealBuilder';
 import { isVeg } from '../foodUtils';
-import { API_BASE } from '../api';
+import { loadMenu, searchMenu } from '../menuSource';
 
 export default function Home() {
   const [search, setSearch] = useState('');
@@ -15,24 +15,41 @@ export default function Home() {
   const [foodCat, setFoodCat] = useState([]);
   const [foodItem, setFoodItem] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchResults, setSearchResults] = useState([]);
+  const [searching, setSearching] = useState(false);
 
   const loadData = async () => {
     try {
-      let response = await fetch(`${API_BASE}/api/auth/foodData`, {
-        method: "POST",
-        headers: { 'Content-Type': 'application/json' }
-      });
-      response = await response.json();
-      setFoodItem(response[0]);
-      setFoodCat(response[1]);
+      const [items, cats] = await loadMenu();
+      setFoodItem(items);
+      setFoodCat(cats);
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error('Error loading menu:', error);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => { loadData(); }, []);
+
+  // Dynamic live search: query the whole database as the user types (debounced).
+  useEffect(() => {
+    const q = search.trim();
+    if (!q) { setSearchResults([]); setSearching(false); return; }
+    setSearching(true);
+    const t = setTimeout(async () => {
+      const results = await searchMenu(q);
+      setSearchResults(results);
+      setSearching(false);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const vegOf = (item) => (item.veg !== undefined ? item.veg : isVeg(item.name));
+  const vegMatch = (item) =>
+    vegFilter === 'all' || (vegFilter === 'veg' ? vegOf(item) : !vegOf(item));
+
+  const isSearching = search.trim().length > 0;
 
   const visibleCats = activeCat === 'All'
     ? foodCat
@@ -105,16 +122,35 @@ export default function Home() {
               ))}
             </div>
           </>
+        ) : isSearching ? (
+          <section className="fs-section">
+            <div className="fs-section-head">
+              <h2>Results for “{search.trim()}”</h2>
+              {!searching && <span className="count">{searchResults.filter(vegMatch).length} found</span>}
+            </div>
+            <hr className="fs-divider" />
+            {searching ? (
+              <div className="fs-grid">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="fs-skel-card"><div className="img" /><div className="lines"><div /><div /><div /></div></div>
+                ))}
+              </div>
+            ) : searchResults.filter(vegMatch).length === 0 ? (
+              <div className="fs-empty">No dishes found for “{search.trim()}”. Try a dish or cuisine — e.g. “chicken”, “pasta”, “indian”, “dessert”.</div>
+            ) : (
+              <div className="fs-grid">
+                {searchResults.filter(vegMatch).map((item) => (
+                  <Card key={item._id} foodItem={item} options={item.options[0]} />
+                ))}
+              </div>
+            )}
+          </section>
         ) : visibleCats.length === 0 ? (
           <div className="fs-empty">No items available right now.</div>
         ) : (
           visibleCats.map((data) => {
             const items = foodItem.filter(
-              (item) =>
-                item.CategoryName === data.CategoryName &&
-                item.name.toLowerCase().includes(search.toLowerCase()) &&
-                (vegFilter === 'all' ||
-                  (vegFilter === 'veg' ? isVeg(item.name) : !isVeg(item.name)))
+              (item) => item.CategoryName === data.CategoryName && vegMatch(item)
             );
             if (items.length === 0) return null;
             return (

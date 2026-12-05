@@ -58,7 +58,7 @@ export default function Card(props) {
     <div className="fs-card">
       <div className="fs-card-img">
         <img src={props.foodItem?.img} alt={props.foodItem?.name} loading="lazy" />
-        {isVeg(props.foodItem?.name)
+        {(props.foodItem?.veg !== undefined ? props.foodItem.veg : isVeg(props.foodItem?.name))
           ? <span className="veg" title="Veg"></span>
           : <span className="veg nonveg" title="Non-veg"></span>}
       </div>

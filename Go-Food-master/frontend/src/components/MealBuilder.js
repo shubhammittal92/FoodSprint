@@ -24,7 +24,7 @@ export default function MealBuilder({ items = [], onClose }) {
     return items
       .map((it) => {
         const { size, price } = minPrice(it.options?.[0] || {});
-        return { id: it._id, name: it.name, category: it.CategoryName, img: it.img, size, price, veg: isVeg(it.name) };
+        return { id: it._id, name: it.name, category: it.CategoryName, img: it.img, size, price, veg: it.veg !== undefined ? it.veg : isVeg(it.name) };
       })
       .filter((x) => x.price > 0 && (!vegOnly || x.veg));
   }, [items, vegOnly]);
