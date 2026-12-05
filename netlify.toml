@@ -1,0 +1,14 @@
+# Netlify build config for the FoodSprint CRA frontend (nested in a subfolder)
+[build]
+  base    = "Go-Food-master/frontend"
+  command = "npm install --legacy-peer-deps && npm run build"
+  publish = "Go-Food-master/frontend/build"
+
+[build.environment]
+  CI = "false"
+
+# SPA routing: send all paths to index.html so client-side routes work
+[[redirects]]
+  from = "/*"
+  to   = "/index.html"
+  status = 200
