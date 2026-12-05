@@ -5,7 +5,7 @@ import Card from '../components/Card';
 import Modal from '../Modal';
 import MealBuilder from '../components/MealBuilder';
 import { isVeg } from '../foodUtils';
-import { loadMenu, searchMenu } from '../menuSource';
+import { loadMenu } from '../menuSource';
 
 export default function Home() {
   const [search, setSearch] = useState('');
@@ -32,22 +32,22 @@ export default function Home() {
 
   useEffect(() => { loadData(); }, []);
 
-  // Dynamic live search: query the whole database as the user types (debounced).
+  // Dynamic live search: filter all loaded dishes as the user types (instant).
   useEffect(() => {
-    const q = search.trim();
+    const q = search.trim().toLowerCase();
     if (!q) { setSearchResults([]); setSearching(false); return; }
     setSearching(true);
-    const t = setTimeout(async () => {
-      try {
-        const results = await searchMenu(q);
-        setSearchResults(results);
-      } catch (e) {
-        const ql = q.toLowerCase();
-        setSearchResults(foodItem.filter((it) => it.name.toLowerCase().includes(ql)));
-      } finally {
-        setSearching(false);
-      }
-    }, 350);
+    const t = setTimeout(() => {
+      setSearchResults(
+        foodItem.filter(
+          (it) =>
+            it.name.toLowerCase().includes(q) ||
+            (it.description || '').toLowerCase().includes(q) ||
+            (it.CategoryName || '').toLowerCase().includes(q)
+        )
+      );
+      setSearching(false);
+    }, 150);
     return () => clearTimeout(t);
   }, [search, foodItem]);
 
