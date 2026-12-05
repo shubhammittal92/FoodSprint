@@ -369,3 +369,28 @@ img{max-width:100%}
   .fs-filterbar{flex-direction:column;align-items:stretch}
   .fs-vegtoggle{align-self:flex-start}
 }
+
+/* ---------- RESTAURANT CARDS (browse view) ---------- */
+.fs-rcard{text-align:left;padding:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+  background:#fff;cursor:pointer;font-family:inherit;transition:.25s;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;animation:fsFadeUp .5s both;width:100%}
+.fs-rcard:hover{transform:translateY(-5px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.fs-rcard-img{position:relative;height:150px;background:var(--bg-soft);overflow:hidden}
+.fs-rcard-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.fs-rcard:hover .fs-rcard-img img{transform:scale(1.07)}
+.fs-rcard-img.noimg{background:linear-gradient(135deg,#ff9a3c,#fc8019)}
+.fs-rcard-img.noimg::before{content:"🍴";position:absolute;inset:0;display:grid;place-items:center;font-size:2.6rem;opacity:.85}
+.fs-rrating{position:absolute;left:10px;bottom:10px;background:#1c7c3c;color:#fff;font-size:.8rem;font-weight:700;padding:3px 9px;border-radius:7px}
+.fs-rclosed{position:absolute;right:10px;top:10px;background:#000000aa;color:#fff;font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:7px}
+.fs-rcard-body{padding:14px 15px 16px;display:flex;flex-direction:column;gap:5px}
+.fs-rcard-body h3{font-size:1.1rem;font-weight:700;margin:0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-rcuisines{color:var(--grey);font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-rmeta{display:flex;justify-content:space-between;gap:8px;color:var(--light);font-size:.8rem;margin-top:2px}
+.fs-rview{margin-top:8px;color:var(--orange);font-weight:700;font-size:.86rem}
+
+/* ---------- MENU HEADER (restaurant menu view) ---------- */
+.fs-menubar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 8px}
+.fs-back{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:700;
+  font-family:inherit;font-size:.9rem;color:var(--ink);cursor:pointer;transition:.2s}
+.fs-back:hover{border-color:var(--orange);color:var(--orange)}
+.fs-mrating{background:#1c7c3c;color:#fff;font-weight:700;font-size:.85rem;padding:5px 12px;border-radius:8px}
+.fs-mcost{color:var(--grey);font-weight:600;font-size:.9rem}
