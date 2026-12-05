@@ -1,15 +1,15 @@
 {
   "files": {
     "main.css": "/FoodSprint/static/css/main.63902c12.css",
-    "main.js": "/FoodSprint/static/js/main.12499c65.js",
+    "main.js": "/FoodSprint/static/js/main.45a7185e.js",
     "static/js/787.7fe0dfbc.chunk.js": "/FoodSprint/static/js/787.7fe0dfbc.chunk.js",
     "index.html": "/FoodSprint/index.html",
     "main.63902c12.css.map": "/FoodSprint/static/css/main.63902c12.css.map",
-    "main.12499c65.js.map": "/FoodSprint/static/js/main.12499c65.js.map",
+    "main.45a7185e.js.map": "/FoodSprint/static/js/main.45a7185e.js.map",
     "787.7fe0dfbc.chunk.js.map": "/FoodSprint/static/js/787.7fe0dfbc.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.63902c12.css",
-    "static/js/main.12499c65.js"
+    "static/js/main.45a7185e.js"
   ]
 }
