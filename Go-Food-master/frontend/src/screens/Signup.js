@@ -4,40 +4,61 @@ import Navbar from '../components/Navbar';
 import { API_BASE } from '../api';
 
 export default function Signup() {
-  const [credentials, setCredentials] = useState({ name: "", email: "", password: "", geolocation: "" })
-  let [address, setAddress] = useState("");
-  let navigate = useNavigate()
+  const [credentials, setCredentials] = useState({ name: "", email: "", password: "" })
+  const [address, setAddress] = useState("");
+  const [detecting, setDetecting] = useState(false);
+  const navigate = useNavigate()
 
-  const handleClick = async (e) => {
-    e.preventDefault();
-    let navLocation = () => new Promise((res, rej) => {
-      navigator.geolocation.getCurrentPosition(res, rej);
-    });
-    let latlong = await navLocation().then(res => [res.coords.latitude, res.coords.longitude])
-    let [lat, long] = latlong
-    const response = await fetch(`${API_BASE}/api/auth/getlocation`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ latlong: { lat, long } })
-    });
-    const { location } = await response.json()
-    setAddress(location);
-    setCredentials({ ...credentials, geolocation: location })
+  // Optional convenience: auto-fill the address field from the browser location.
+  // Never blocks signup — any failure just leaves the field for manual entry.
+  const handleDetect = async () => {
+    setDetecting(true);
+    try {
+      const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej));
+      const lat = pos.coords.latitude, long = pos.coords.longitude;
+      const response = await fetch(`${API_BASE}/api/auth/getlocation`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ latlong: { lat, long } })
+      });
+      const { location } = await response.json();
+      if (location) setAddress(location);
+    } catch (err) {
+      alert("Couldn't detect your location — please type your address instead.");
+    } finally {
+      setDetecting(false);
+    }
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`${API_BASE}/api/auth/createuser`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: credentials.name, email: credentials.email, password: credentials.password, location: credentials.geolocation })
-    });
-    const json = await response.json()
-    if (json.success) {
-      localStorage.setItem('token', json.authToken)
-      navigate("/login")
-    } else {
-      alert("Enter valid credentials")
+    const location = address.trim();
+    if (!location) { alert("Please enter your address."); return; }
+
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/createuser`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: credentials.name,
+          email: credentials.email,
+          password: credentials.password,
+          location
+        })
+      });
+      const json = await response.json();
+      if (json.success) {
+        alert("Account created! Please log in.");
+        navigate("/login");
+      } else if (json.error) {
+        alert(json.error);
+      } else if (json.errors) {
+        alert(json.errors.map((x) => x.msg).join("\n"));
+      } else {
+        alert("Could not create account. Please check your details.");
+      }
+    } catch (err) {
+      alert("Network error — the server may be waking up. Please try again in a few seconds.");
     }
   }
 
@@ -55,7 +76,7 @@ export default function Signup() {
 
           <div className="fs-field">
             <label htmlFor="name">Name</label>
-            <input type="text" id="name" name="name" value={credentials.name} onChange={onChange} required />
+            <input type="text" id="name" name="name" value={credentials.name} onChange={onChange} minLength={3} required />
           </div>
 
           <div className="fs-field">
@@ -65,13 +86,16 @@ export default function Signup() {
 
           <div className="fs-field">
             <label htmlFor="address">Address</label>
-            <input type="text" id="address" name="address" placeholder="Click below to auto-detect" value={address} onChange={(e) => setAddress(e.target.value)} />
-            <button type="button" onClick={handleClick} className="fs-btn-ghost">📍 Use my current location</button>
+            <input type="text" id="address" name="address" placeholder="Type your address (or auto-detect below)" value={address} onChange={(e) => setAddress(e.target.value)} required />
+            <button type="button" onClick={handleDetect} className="fs-btn-ghost" disabled={detecting}>
+              {detecting ? "Detecting…" : "📍 Use my current location"}
+            </button>
           </div>
 
           <div className="fs-field">
             <label htmlFor="password">Password</label>
-            <input type="password" id="password" name="password" value={credentials.password} onChange={onChange} required />
+            <input type="password" id="password" name="password" value={credentials.password} onChange={onChange} minLength={5} required />
+            <div className="hint">At least 5 characters.</div>
           </div>
 
           <button type="submit" className="fs-btn-block">Sign up</button>

@@ -9,18 +9,22 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const response = await fetch(`${API_BASE}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: credentials.email, password: credentials.password })
-    });
-    const json = await response.json()
-    if (json.success) {
-      localStorage.setItem('userEmail', credentials.email)
-      localStorage.setItem('token', json.authToken)
-      navigate("/");
-    } else {
-      alert("Enter valid credentials")
+    try {
+      const response = await fetch(`${API_BASE}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: credentials.email, password: credentials.password })
+      });
+      const json = await response.json()
+      if (json.success) {
+        localStorage.setItem('userEmail', credentials.email)
+        localStorage.setItem('token', json.authToken)
+        navigate("/");
+      } else {
+        alert(json.error || "Invalid email or password.")
+      }
+    } catch (err) {
+      alert("Network error — the server may be waking up. Please try again in a few seconds.")
     }
   }
 
